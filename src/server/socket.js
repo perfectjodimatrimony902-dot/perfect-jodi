@@ -9,9 +9,8 @@ const MONGODB_URI =
   process.env.MONGODB_URI ||
   "mongodb+srv://perfectjodimatrimony902_db_user:IiRsmsWHCQQObubJ@cluster0.wyogugr.mongodb.net/perfectjodi?retryWrites=true&w=majority&appName=Cluster0";
 
-// Toggle for MongoDB chat persistence (set STORE_CHATS_IN_DB=true in .env to persist to MongoDB)
-// Set to false to prevent database storage growth; chat history is kept in static and local storage.
-const STORE_CHATS_IN_DB = process.env.STORE_CHATS_IN_DB === "true";
+// Persist chat messages to MongoDB by default (set STORE_CHATS_IN_DB=false to disable)
+const STORE_CHATS_IN_DB = process.env.STORE_CHATS_IN_DB !== "false";
 
 // Ensure Mongoose connection and models in socket server process
 function getModels() {
