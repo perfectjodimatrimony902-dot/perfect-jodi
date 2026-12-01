@@ -9,9 +9,8 @@ import { Profile } from "@/models/Profile";
 
 export const dynamic = "force-dynamic";
 
-// Toggle for MongoDB chat persistence (set STORE_CHATS_IN_DB=true in .env to persist to MongoDB)
-// Set to false to prevent database storage growth; chat history is kept in static and local storage.
-const STORE_CHATS_IN_DB = process.env.STORE_CHATS_IN_DB === "true";
+// Persist chat messages to MongoDB by default (set STORE_CHATS_IN_DB=false to disable)
+const STORE_CHATS_IN_DB = process.env.STORE_CHATS_IN_DB !== "false";
 
 interface RouteParams {
   params: Promise<{
