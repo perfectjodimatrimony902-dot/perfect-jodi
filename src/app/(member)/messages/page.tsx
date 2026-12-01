@@ -783,103 +783,106 @@ export default function MessagesPage() {
     const conversationId = activeConvo.id;
     let inFlight = false;
 
-      const syncMessages = async () => {
-        if (typeof document !== "undefined" && document.hidden) return;
-        if (inFlight) return;
+    const syncMessages = async () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (inFlight) return;
 
-        inFlight = true;
-        try {
-          const res = await fetch(`/api/messages/${conversationId}?limit=40`, {
-            cache: "no-store",
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.ok && Array.isArray(data.messages) && data.messages.length > 0) {
-              const incomingList = data.messages as ChatMessage[];
-              let hasNewFromOther = false;
+      inFlight = true;
+      try {
+        const res = await fetch(`/api/messages/${conversationId}?limit=40`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.ok && Array.isArray(data.messages) && data.messages.length > 0) {
+            const incomingList = data.messages as ChatMessage[];
+            let hasNewFromOther = false;
 
-              setMessages((prev) => {
-                const prevMap = new Map(prev.map((m) => [m.id, m]));
-                let changed = false;
+            setMessages((prev) => {
+              const prevMap = new Map(prev.map((m) => [m.id, m]));
+              let changed = false;
 
-                for (const m of incomingList) {
-                  const existing = prevMap.get(m.id);
-                  if (!existing) {
-                    // Reconcile optimistic temp message if present
-                    for (const [k, tempMsg] of prevMap.entries()) {
-                      if (
-                        k.startsWith("temp_") &&
-                        tempMsg.senderId === m.senderId &&
-                        tempMsg.message === m.message
-                      ) {
-                        prevMap.delete(k);
-                      }
+              for (const m of incomingList) {
+                const existing = prevMap.get(m.id);
+                if (!existing) {
+                  // Reconcile optimistic temp message if present
+                  for (const [k, tempMsg] of prevMap.entries()) {
+                    if (
+                      k.startsWith("temp_") &&
+                      tempMsg.senderId === m.senderId &&
+                      tempMsg.message === m.message
+                    ) {
+                      prevMap.delete(k);
                     }
-                    prevMap.set(m.id, m);
-                    saveLocalChatMessage(conversationId, m);
-                    changed = true;
-                    if (m.senderId !== currentUser.id) {
-                      hasNewFromOther = true;
-                    }
-                  } else if (existing.status !== m.status) {
-                    prevMap.set(m.id, { ...existing, status: m.status, readAt: m.readAt });
-                    updateLocalMessageStatus(conversationId, m.id, m.status);
-                    changed = true;
                   }
+                  prevMap.set(m.id, m);
+                  saveLocalChatMessage(conversationId, m);
+                  changed = true;
+                  if (m.senderId !== currentUser.id) {
+                    hasNewFromOther = true;
+                  }
+                } else if (existing.status !== m.status) {
+                  prevMap.set(m.id, { ...existing, status: m.status, readAt: m.readAt });
+                  updateLocalMessageStatus(conversationId, m.id, m.status);
+                  changed = true;
                 }
-
-                if (!changed) return prev;
-                return Array.from(prevMap.values()).sort(
-                  (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-                );
-              });
-
-              if (hasNewFromOther) {
-                playMessageChime();
-                fetch(`/api/messages/${conversationId}/read-all`, {
-                  method: "PATCH",
-                }).catch(() => { });
               }
 
-              if (data.recipient) {
-                setActiveConvo((prev) =>
-                  prev && prev.id === conversationId
-                    ? { ...prev, recipient: { ...prev.recipient, ...data.recipient } }
-                    : prev
-                );
-              }
+              if (!changed) return prev;
+              return Array.from(prevMap.values()).sort(
+                (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+              );
+            });
+
+            if (hasNewFromOther) {
+              playMessageChime();
+              fetch(`/api/messages/${conversationId}/read-all`, {
+                method: "PATCH",
+              }).catch(() => { });
+            }
+
+            if (data.recipient) {
+              setActiveConvo((prev) =>
+                prev && prev.id === conversationId
+                  ? { ...prev, recipient: { ...prev.recipient, ...data.recipient } }
+                  : prev
+              );
             }
           }
-        } catch {
-          // Silently ignore network hiccups
-        } finally {
-          inFlight = false;
         }
-  };
+      } catch {
+        // Silently ignore network hiccups
+      } finally {
+        inFlight = false;
+      }
+    };
 
-syncMessagesRef.current = syncMessages;
-const interval = setInterval(syncMessages, 2500);
-const onFocusOrVisible = () => {
-  if (typeof document === "undefined" || !document.hidden) {
-    syncMessages();
-    loadConversations(true);
-  }
-};
-window.addEventListener("focus", onFocusOrVisible);
-document.addEventListener("visibilitychange", onFocusOrVisible);
+    syncMessagesRef.current = syncMessages;
+    const interval = setInterval(syncMessages, 2500);
+    const onFocusOrVisible = () => {
+      if (typeof document === "undefined" || !document.hidden) {
+        syncMessages();
+        loadConversations(true);
+      }
+    };
+    window.addEventListener("focus", onFocusOrVisible);
+    document.addEventListener("visibilitychange", onFocusOrVisible);
 
-return () => {
-  syncMessagesRef.current = null;
-  clearInterval(interval);
-  window.removeEventListener("focus", onFocusOrVisible);
-  document.removeEventListener("visibilitychange", onFocusOrVisible);
-};
+    return () => {
+      syncMessagesRef.current = null;
+      clearInterval(interval);
+      window.removeEventListener("focus", onFocusOrVisible);
+      document.removeEventListener("visibilitychange", onFocusOrVisible);
+    };
   }, [activeConvo?.id, currentUser, loadConversations]);
 
-// 6. Scroll smoothly to latest message
-useEffect(() => {
-  endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}, [messages.length, isRecipientTyping]);
+  // 6. Scroll smoothly to latest message inside chat container only
+  useEffect(() => {
+  const el = chatScrollRef.current;
+  if (el) {
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }
+}, [messages.length, isRecipientTyping, activeConvo?.id]);
 
 // 7. Handle typing events
 const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1076,16 +1079,11 @@ const filteredConversations = useMemo(() => {
 
 return (
   <div className="w-full">
-    <MemberPageTitle
-      title="Messages & Live Chat"
-      text="Connect in real time with trusted prospective brides and grooms."
-    />
-
-      <div className="surface mt-3 grid h-[calc(100vh-160px)] min-h-[520px] max-h-[760px] overflow-hidden rounded-3xl border shadow-sm md:grid-cols-[320px_1fr]">
+      <div className="surface grid h-[calc(100dvh-9.5rem)] min-h-[420px] max-h-[680px] overflow-hidden rounded-3xl border shadow-sm md:grid-cols-[300px_1fr] lg:grid-cols-[320px_1fr]">
         {/* ================= LEFT SIDEBAR: CONVERSATIONS LIST ================= */}
         <aside
           className={cn(
-            "flex flex-col border-r bg-card/60 transition-all",
+            "flex min-h-0 h-full flex-col overflow-hidden border-r bg-card/60 transition-all",
             activeConvo && "hidden md:flex"
           )}
         >
@@ -1205,7 +1203,7 @@ return (
         {/* ================= RIGHT MAIN SECTION: ACTIVE CHAT ================= */}
         <main
           className={cn(
-            "flex min-h-0 flex-col bg-background/50",
+            "flex min-h-0 h-full flex-col overflow-hidden bg-background/50",
             !activeConvo && "hidden md:flex"
           )}
         >
@@ -1376,72 +1374,72 @@ return (
                                   "relative max-w-[80%] sm:max-w-[70%] px-3 py-2 text-sm shadow-xs transition-all",
                                   isMine
                                     ? cn(
-                                            "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] rounded-xl",
-                                  isFirstInGroup && "rounded-tr-none"
-                                )
-                                        : cn(
-                              "bg-white dark:bg-[#202c33] border border-black/5 dark:border-white/5 text-[#111b21] dark:text-[#e9edef] rounded-xl",
-                              isFirstInGroup && "rounded-tl-none"
-                              )
+                                      "bg-[#d9fdd3] dark:bg-[#005c4b] text-[#111b21] dark:text-[#e9edef] rounded-xl",
+                                      isFirstInGroup && "rounded-tr-none"
+                                    )
+                                    : cn(
+                                      "bg-white dark:bg-[#202c33] border border-black/5 dark:border-white/5 text-[#111b21] dark:text-[#e9edef] rounded-xl",
+                                      isFirstInGroup && "rounded-tl-none"
+                                    )
+                                )}
+                              >
+                                {/* Directional WhatsApp speech tail on first message of group */}
+                                {isFirstInGroup && (
+                                  <span
+                                    aria-hidden="true"
+                                    className={cn(
+                                      "absolute top-0 h-3 w-3",
+                                      isMine
+                                        ? "-right-1.5 bg-[#d9fdd3] dark:bg-[#005c4b] [clip-path:polygon(0_0,0_100%,100%_0)]"
+                                        : "-left-1.5 bg-white dark:bg-[#202c33] [clip-path:polygon(100%_0,0_0,100%_100%)]"
                                     )}
-                                  >
-                              {/* Directional WhatsApp speech tail on first message of group */}
-                              {isFirstInGroup && (
-                                <span
-                                  aria-hidden="true"
-                                  className={cn(
-                                    "absolute top-0 h-3 w-3",
-                                    isMine
-                                      ? "-right-1.5 bg-[#d9fdd3] dark:bg-[#005c4b] [clip-path:polygon(0_0,0_100%,100%_0)]"
-                                      : "-left-1.5 bg-white dark:bg-[#202c33] [clip-path:polygon(100%_0,0_0,100%_100%)]"
-                                  )}
-                                />
-                              )}
+                                  />
+                                )}
 
-                              {/* Quoted reply block if present */}
-                              {parsed.quoteAuthor && (
-                                <div
-                                  className={cn(
-                                    "mb-1.5 rounded-lg border-l-4 px-2.5 py-1.5 text-xs",
-                                    isMine
+                                {/* Quoted reply block if present */}
+                                {parsed.quoteAuthor && (
+                                  <div
+                                    className={cn(
+                                      "mb-1.5 rounded-lg border-l-4 px-2.5 py-1.5 text-xs",
+                                      isMine
                                         ? "bg-black/5 dark:bg-black/20 border-emerald-600 text-[#111b21]/90 dark:text-[#e9edef]/90"
                                         : "bg-black/5 dark:bg-black/25 border-primary text-[#111b21]/90 dark:text-[#e9edef]/90"
-                                  )}
-                                >
+                                    )}
+                                  >
                                     <p className="font-semibold text-[11px] leading-tight text-emerald-700 dark:text-emerald-400">
                                       {parsed.quoteAuthor}
                                     </p>
-                                      <p className="truncate opacity-80 text-[11px] mt-0.5">
-                                        {parsed.quoteText}
-                                      </p>
-                                    </div>
-                                    )}
+                                    <p className="truncate opacity-80 text-[11px] mt-0.5">
+                                      {parsed.quoteText}
+                                    </p>
+                                  </div>
+                                )}
 
-                                    {/* Message Body + Inline Timestamp & Ticks */}
-                                    <div className="flex flex-wrap items-end gap-x-2.5 gap-y-0.5">
-                                      <p className="whitespace-pre-wrap break-words leading-relaxed text-[13.5px]">
-                                        {parsed.body}
-                                      </p>
-                                      <span
-                                        className="ml-auto flex items-center gap-1 text-[10px] leading-none pb-0.5 select-none shrink-0 text-[#667781] dark:text-[#8696a0]"
-                                      >
-                                        <span>{formatChatTime(m.createdAt)}</span>
-                                        {isMine && (
-                                          <span title={`Status: ${m.status}`}>
-                                            {m.status === "read" ? (
-                                              <CheckCheck className="h-3.5 w-3.5 text-[#53bdeb]" />
-                                            ) : m.status === "delivered" ? (
-                                              <CheckCheck className="h-3.5 w-3.5 text-[#667781] dark:text-[#8696a0]" />
-                                            ) : (
-                                              <Check className="h-3 w-3 text-[#667781] dark:text-[#8696a0]" />
-                                            )}
-                                          </span>
+                                {/* Message Body + Inline Timestamp & Ticks */}
+                                <div className="flex flex-wrap items-end gap-x-2.5 gap-y-0.5">
+                                  <p className="whitespace-pre-wrap break-words leading-relaxed text-[13.5px]">
+                                    {parsed.body}
+                                  </p>
+                                  <span
+                                    className="ml-auto flex items-center gap-1 text-[10px] leading-none pb-0.5 select-none shrink-0 text-[#667781] dark:text-[#8696a0]"
+                                  >
+                                    <span>{formatChatTime(m.createdAt)}</span>
+                                    {isMine && (
+                                      <span title={`Status: ${m.status}`}>
+                                        {m.status === "read" ? (
+                                          <CheckCheck className="h-3.5 w-3.5 text-[#53bdeb]" />
+                                        ) : m.status === "delivered" ? (
+                                          <CheckCheck className="h-3.5 w-3.5 text-[#667781] dark:text-[#8696a0]" />
+                                        ) : (
+                                          <Check className="h-3 w-3 text-[#667781] dark:text-[#8696a0]" />
                                         )}
                                       </span>
-                                    </div>
+                                    )}
+                                  </span>
                                 </div>
+                              </div>
 
-                                  {/* Reply action on right for received messages */}
+                              {/* Reply action on right for received messages */}
                               {!isMine && (
                                 <button
                                   type="button"
@@ -1481,9 +1479,10 @@ return (
                 {showScrollBottom && (
                   <button
                     type="button"
-                    onClick={() =>
-                      endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-                    }
+                    onClick={() => {
+                      const el = chatScrollRef.current;
+                      if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+                    }}
                     aria-label="Scroll to latest messages"
                     className="absolute bottom-3 right-4 flex h-9 w-9 items-center justify-center rounded-full bg-card border shadow-md text-foreground hover:bg-muted transition cursor-pointer"
                   >
