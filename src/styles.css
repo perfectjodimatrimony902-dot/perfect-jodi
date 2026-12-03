@@ -203,3 +203,48 @@
     radial-gradient(circle at 85% 15%, oklch(0.74 0.115 78 / 16%), transparent 40%),
     radial-gradient(circle at 10% 90%, oklch(0.2 0.05 15 / 40%), transparent 45%);
 }
+
+@keyframes pj-nav-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility animate-nav-item {
+  animation: pj-nav-item-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pj-dropdown-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pj-dropdown-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@utility animate-dropdown-in {
+  animation: pj-dropdown-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@utility animate-dropdown-item {
+  animation: pj-dropdown-item-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}

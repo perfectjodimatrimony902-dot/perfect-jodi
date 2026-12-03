@@ -12,18 +12,18 @@ import {
   AlertTriangle,
   CheckCircle2,
   Calendar,
-  Clock,
+  ChevronRight,
   MapPin,
   User,
   Heart,
   ArrowRight,
-  Info,
   Compass,
   Gem,
   Award,
+  Star,
+  Lock,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PageHero } from "@/components/site/PageHero";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/common/NativeSelect";
@@ -290,110 +290,184 @@ export default function KundaliMatchingPage() {
   const matchIsAuspicious = matchResult?.isAuspicious ?? false;
   const matchTotalScore = matchResult?.totalScore ?? 0;
 
+  const singleFeatures = [
+    {
+      icon: Sun,
+      title: "Lagna & Ascendant",
+      text: "Rising zodiac sign and ruling planet at exact birth time.",
+    },
+    {
+      icon: Moon,
+      title: "Moon Sign (Rashi) & Pada",
+      text: "Janam Rashi, Nakshatra, and all four Charan details.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Ashtakoot & Manglik Check",
+      text: "Varna, Vashya, Yoni, Gana, Nadi & Mangal Dosha guidance.",
+    },
+    {
+      icon: Gem,
+      title: "Lucky & Marriage Factors",
+      text: "Compatible Rashis, gemstone, auspicious days & advice.",
+    },
+  ];
+
+  const vedicHighlights = [
+    {
+      icon: Star,
+      title: "Authentic Ashtakoot System",
+      text: "Evaluates 8 Vedic compatibility dimensions totaling 36 Gunas — with 18+ considered auspicious for marriage.",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Mangal & Dosha Insights",
+      text: "Highlights Nadi, Bhakoot, and Mangal considerations with clear traditional remedies where applicable.",
+    },
+    {
+      icon: Lock,
+      title: "100% Private & Free",
+      text: "Instant calculations with zero hidden charges — your birth date, time, and city remain confidential.",
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-background">
-      {/* Hero Section */}
-      <PageHero
-        title="Vedic Kundali & Horoscope (वैदिक जन्म पत्रिका व मिलान)"
-        subtitle="Instant free single person Janam Kundali analysis & 36-Guna Ashtakoot Horoscope Milan for Bride & Groom. Powered by high-precision Vedic calculations."
-        crumb="Kundali Check"
-      />
+      {/* Celestial Warm Editorial Hero */}
+      <section className="relative overflow-hidden border-b border-border/80 bg-gradient-to-b from-secondary/70 via-secondary/30 to-background py-10 sm:py-14">
+        <div className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full bg-gold/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-60 w-60 rounded-full bg-primary/10 blur-3xl" />
 
-      <div className="container-page py-10 space-y-8">
-        {/* Mode Switcher Tabs */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto">
-          <button
-            type="button"
-            onClick={() => setMode("single")}
-            className={cn(
-              "flex-1 w-full flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm transition-all border shadow-xs",
-              mode === "single"
-                ? "bg-primary text-primary-foreground border-primary shadow-md ring-2 ring-primary/20"
-                : "bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 border-border"
-            )}
+        <div className="container-page relative z-10">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground"
           >
-            <User className="h-4 w-4" />
-            <span>Single Person Kundali (एकल जन्म पत्रिका)</span>
-          </button>
+            <Link to="/" className="transition-colors hover:text-primary">
+              Home
+            </Link>
+            <ChevronRight className="h-3 w-3" />
+            <span className="font-medium text-foreground">Kundali &amp; Milan</span>
+          </nav>
 
-          <button
-            type="button"
-            onClick={() => setMode("match")}
-            className={cn(
-              "flex-1 w-full flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm transition-all border shadow-xs",
-              mode === "match"
-                ? "bg-primary text-primary-foreground border-primary shadow-md ring-2 ring-primary/20"
-                : "bg-card text-muted-foreground hover:text-foreground hover:bg-muted/50 border-border"
-            )}
-          >
-            <Heart className="h-4 w-4" />
-            <span>Kundali Matching (36 गुण मिलान)</span>
-          </button>
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-xs font-semibold text-gold-foreground">
+                <Sparkles className="h-3.5 w-3.5 text-gold" />
+                <span>वैदिक जन्म पत्रिका व गुण मिलान · Free Instant Vedic Analysis</span>
+              </div>
+
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl">
+                Vedic Kundali &amp; <span className="text-primary">36-Guna Milan</span>
+              </h1>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+                Generate a complete Janam Kundali from birth details or compare Bride &amp; Groom
+                compatibility across all 8 Vedic Ashtakoot factors.
+              </p>
+            </div>
+
+            {/* Quick Mode Pill Switcher inside Hero */}
+            <div className="inline-flex w-full shrink-0 rounded-2xl border border-gold/35 bg-card/95 p-1.5 shadow-sm backdrop-blur-sm sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setMode("single")}
+                className={cn(
+                  "flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200 sm:flex-initial sm:px-5 sm:text-sm",
+                  mode === "single"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-foreground/75 hover:bg-secondary/60 hover:text-primary",
+                )}
+              >
+                <User className="h-4 w-4 shrink-0" />
+                <span>Single Kundali</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMode("match")}
+                className={cn(
+                  "flex flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold transition-all duration-200 sm:flex-initial sm:px-5 sm:text-sm",
+                  mode === "match"
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-foreground/75 hover:bg-secondary/60 hover:text-primary",
+                )}
+              >
+                <Heart className="h-4 w-4 shrink-0" />
+                <span>36 Guna Milan</span>
+              </button>
+            </div>
+          </div>
         </div>
+      </section>
 
+      <div className="container-page space-y-10 py-10 sm:py-12">
         {/* ----------------------------------------------------------------- */}
         {/* MODE 1: SINGLE PERSON JANAM KUNDALI                              */}
         {/* ----------------------------------------------------------------- */}
         {mode === "single" && (
           <div className="space-y-8">
-            {/* Top Toolbar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-muted/40 p-4 rounded-xl border">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-                <Sparkles className="h-4 w-4 text-primary shrink-0" />
-                <span>Calculate your Lagna, Moon sign (Rashi), Nakshatra, Charan, Manglik status & lucky attributes.</span>
-              </div>
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                {profile && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleSingleFillMyDetails}
-                    className="flex-1 sm:flex-initial text-xs"
-                  >
-                    <User className="h-3.5 w-3.5 mr-1.5" />
-                    Fill My Details
-                  </Button>
-                )}
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleSingleFillSample}
-                  className="flex-1 sm:flex-initial text-xs"
-                >
-                  Load Sample
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleSingleReset}
-                  className="text-xs"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                  Clear
-                </Button>
-              </div>
-            </div>
-
-            {/* Single Kundali Form */}
-            <form onSubmit={handleSingleCalculate} className="space-y-6">
-              <div className="bg-card rounded-2xl border p-6 sm:p-8 shadow-xs max-w-3xl mx-auto space-y-6">
-                <div className="flex items-center gap-3 pb-3 border-b">
-                  <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                    <User className="h-5 w-5" />
+            <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_0.85fr] lg:gap-8">
+              {/* Single Kundali Form Card */}
+              <form
+                onSubmit={handleSingleCalculate}
+                className="rounded-3xl border border-gold/30 bg-card p-6 shadow-sm sm:p-8 space-y-6"
+              >
+                <div className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-3.5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-gold shadow-xs">
+                      <Sun className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-bold text-foreground sm:text-xl">
+                        Personal Birth Details (जन्म तपशील)
+                      </h2>
+                      <p className="text-xs text-muted-foreground">
+                        Enter accurate date, time &amp; birthplace for Vedic calculations
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h2 className="font-bold text-lg text-foreground">Personal Birth Details (जन्म तपशील)</h2>
-                    <p className="text-xs text-muted-foreground">Enter accurate time and place for precise astrological calculations</p>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {profile && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSingleFillMyDetails}
+                        className="h-8 rounded-lg text-xs"
+                      >
+                        <User className="mr-1.5 h-3.5 w-3.5" />
+                        Fill My Details
+                      </Button>
+                    )}
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={handleSingleFillSample}
+                      className="h-8 rounded-lg text-xs font-semibold"
+                    >
+                      Load Sample
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleSingleReset}
+                      className="h-8 rounded-lg text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      <RotateCcw className="mr-1 h-3.5 w-3.5" />
+                      Clear
+                    </Button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {/* Name */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Full Name (पूर्ण नाव)</label>
+                    <label className="text-xs font-semibold text-foreground">
+                      Full Name (पूर्ण नाव)
+                    </label>
                     <Input
                       placeholder="e.g. Rohan Deshpande"
                       value={single.name}
@@ -403,17 +477,23 @@ export default function KundaliMatchingPage() {
 
                   {/* Gender */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Gender (लिंग) *</label>
+                    <label className="text-xs font-semibold text-foreground">
+                      Gender (लिंग) *
+                    </label>
                     <NativeSelect
                       options={GENDER_OPTIONS}
                       value={single.gender}
-                      onChange={(e) => setSingle({ ...single, gender: e.target.value as "male" | "female" })}
+                      onChange={(e) =>
+                        setSingle({ ...single, gender: e.target.value as "male" | "female" })
+                      }
                     />
                   </div>
 
                   {/* DOB */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Date of Birth (जन्म तारीख) *</label>
+                    <label className="text-xs font-semibold text-foreground">
+                      Date of Birth (जन्म तारीख) *
+                    </label>
                     <Input
                       type="date"
                       value={single.dob}
@@ -424,7 +504,9 @@ export default function KundaliMatchingPage() {
 
                   {/* Birth Time with AM/PM */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Birth Time (जन्म वेळ - AM / PM) *</label>
+                    <label className="text-xs font-semibold text-foreground">
+                      Birth Time (जन्म वेळ - AM / PM) *
+                    </label>
                     <TimePickerAmPm
                       value={single.birthTime || "10:00 AM"}
                       onChange={(val) => setSingle({ ...single, birthTime: val })}
@@ -433,17 +515,23 @@ export default function KundaliMatchingPage() {
 
                   {/* Birth City */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Birth Place / City (जन्म ठिकाण)</label>
+                    <label className="text-xs font-semibold text-foreground">
+                      Birth Place / City (जन्म ठिकाण)
+                    </label>
                     <Input
                       placeholder="e.g. Pune, Maharashtra"
                       value={single.city || single.birthPlace || ""}
-                      onChange={(e) => setSingle({ ...single, city: e.target.value, birthPlace: e.target.value })}
+                      onChange={(e) =>
+                        setSingle({ ...single, city: e.target.value, birthPlace: e.target.value })
+                      }
                     />
                   </div>
 
                   {/* Manglik Status */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-foreground">Known Manglik Status (मांगलिक)</label>
+                    <label className="text-xs font-semibold text-foreground">
+                      Known Manglik Status (मांगलिक)
+                    </label>
                     <NativeSelect
                       options={MANGLIK_OPTIONS}
                       value={single.manglik || "Non-Manglik"}
@@ -452,28 +540,84 @@ export default function KundaliMatchingPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t flex flex-col sm:flex-row items-center justify-end gap-3">
+                <div className="flex flex-col items-center justify-between gap-3 border-t border-border/70 pt-4 sm:flex-row">
+                  <p className="text-xs text-muted-foreground">
+                    Instant Janam Kundali calculation — no registration required.
+                  </p>
                   <Button
                     type="submit"
+                    variant="gold"
                     disabled={singleLoading}
                     size="lg"
-                    className="w-full sm:w-auto bg-primary text-primary-foreground font-bold shadow-md hover:shadow-lg transition-all"
+                    className="w-full rounded-xl px-6 font-bold shadow-sm transition-all hover:shadow-md sm:w-auto"
                   >
                     {singleLoading ? (
                       <>
-                        <Sparkles className="h-4 w-4 mr-2 animate-spin" />
+                        <Sparkles className="mr-2 h-4 w-4 animate-spin" />
                         Generating Vedic Kundali...
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-4 w-4 mr-2" />
-                        Generate My Janam Kundali (कुंडली पहा)
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Generate Janam Kundali
                       </>
                     )}
                   </Button>
                 </div>
-              </div>
-            </form>
+              </form>
+
+              {/* Side Guide Card: What Your Kundali Includes */}
+              <aside className="rounded-3xl border border-gold/25 bg-gradient-to-br from-primary/6 via-card to-gold/10 p-6 shadow-xs space-y-5">
+                <div className="flex items-center gap-3 border-b border-border/60 pb-4">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-gold/30">
+                    <Moon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-gold-foreground">
+                      Report Preview
+                    </span>
+                    <h3 className="text-base font-bold text-foreground">
+                      What Your Kundali Unlocks
+                    </h3>
+                  </div>
+                </div>
+
+                <div className="space-y-3.5">
+                  {singleFeatures.map(({ icon: Icon, title, text }) => (
+                    <div
+                      key={title}
+                      className="flex items-start gap-3 rounded-2xl border border-border/70 bg-card/85 p-3.5 shadow-2xs"
+                    >
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-foreground">{title}</p>
+                        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                          {text}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded-2xl border border-gold/30 bg-card/90 p-4 text-xs">
+                  <p className="font-bold text-primary">Checking compatibility with a partner?</p>
+                  <p className="mt-1 text-muted-foreground">
+                    Switch to 36-Guna Ashtakoot Milan to compare Groom &amp; Bride horoscopes side by
+                    side.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setMode("match")}
+                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1 font-bold text-primary hover:underline"
+                  >
+                    <span>Switch to 36 Guna Milan</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </aside>
+            </div>
 
             {/* Single Kundali Result View */}
             {singleResult && (
@@ -733,21 +877,26 @@ export default function KundaliMatchingPage() {
         {mode === "match" && (
           <div className="space-y-8">
             {/* Top Toolbar */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-muted/40 p-4 rounded-xl border">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
-                <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
-                <span>36 Guna Ashtakoot Horoscope Milan for Groom (वर) & Bride (वधू). Minimum 18 points recommended.</span>
+            <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-gold/30 bg-gradient-to-r from-primary/6 via-card to-gold/10 p-4 sm:flex-row sm:items-center sm:px-5 shadow-2xs">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-foreground/85">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <span>
+                  36 Guna Ashtakoot Horoscope Milan for Groom (वर) &amp; Bride (वधू). Minimum 18
+                  points recommended.
+                </span>
               </div>
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+              <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto">
                 {profile && (
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     onClick={handleMatchFillMyDetails}
-                    className="flex-1 sm:flex-initial text-xs"
+                    className="h-8 flex-1 rounded-lg text-xs sm:flex-initial"
                   >
-                    <User className="h-3.5 w-3.5 mr-1.5" />
+                    <User className="mr-1.5 h-3.5 w-3.5" />
                     Fill My Details
                   </Button>
                 )}
@@ -756,7 +905,7 @@ export default function KundaliMatchingPage() {
                   variant="secondary"
                   size="sm"
                   onClick={handleMatchFillSample}
-                  className="flex-1 sm:flex-initial text-xs"
+                  className="h-8 flex-1 rounded-lg text-xs font-semibold sm:flex-initial"
                 >
                   Load Sample
                 </Button>
@@ -765,9 +914,9 @@ export default function KundaliMatchingPage() {
                   variant="ghost"
                   size="sm"
                   onClick={handleMatchReset}
-                  className="text-xs"
+                  className="h-8 rounded-lg text-xs text-muted-foreground hover:text-foreground"
                 >
-                  <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                  <RotateCcw className="mr-1 h-3.5 w-3.5" />
                   Clear
                 </Button>
               </div>
@@ -775,16 +924,20 @@ export default function KundaliMatchingPage() {
 
             {/* Input Forms: 2 Columns for Groom and Bride */}
             <form onSubmit={handleMatchCalculate} className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 {/* Groom Card */}
-                <div className="bg-card rounded-2xl border p-6 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2.5 border-b pb-3">
-                    <div className="h-9 w-9 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600">
+                <div className="rounded-3xl border border-blue-500/20 bg-card p-6 shadow-sm transition-all hover:border-blue-500/35 sm:p-7 space-y-4">
+                  <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/12 text-blue-600 ring-1 ring-blue-500/20">
                       <User className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-base text-foreground">Groom Details (वर तपशील)</h3>
-                      <p className="text-xs text-muted-foreground">Boy&apos;s exact Vedic birth information</p>
+                      <h3 className="text-base font-bold text-foreground sm:text-lg">
+                        Groom Details (वर तपशील)
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        Boy&apos;s exact Vedic birth information
+                      </p>
                     </div>
                   </div>
 
@@ -837,14 +990,18 @@ export default function KundaliMatchingPage() {
                 </div>
 
                 {/* Bride Card */}
-                <div className="bg-card rounded-2xl border p-6 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2.5 border-b pb-3">
-                    <div className="h-9 w-9 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-600">
+                <div className="rounded-3xl border border-rose-500/20 bg-card p-6 shadow-sm transition-all hover:border-rose-500/35 sm:p-7 space-y-4">
+                  <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-500/12 text-rose-600 ring-1 ring-rose-500/20">
                       <Heart className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-base text-foreground">Bride Details (वधू तपशील)</h3>
-                      <p className="text-xs text-muted-foreground">Girl&apos;s exact Vedic birth information</p>
+                      <h3 className="text-base font-bold text-foreground sm:text-lg">
+                        Bride Details (वधू तपशील)
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        Girl&apos;s exact Vedic birth information
+                      </p>
                     </div>
                   </div>
 
@@ -898,21 +1055,22 @@ export default function KundaliMatchingPage() {
               </div>
 
               {/* Match CTA */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+              <div className="flex flex-col items-center justify-center gap-4 pt-2 sm:flex-row">
                 <Button
                   type="submit"
+                  variant="gold"
                   disabled={matchLoading}
                   size="lg"
-                  className="w-full sm:w-auto px-8 bg-primary text-primary-foreground font-bold shadow-md hover:shadow-lg transition-all"
+                  className="w-full rounded-xl px-8 font-bold shadow-sm transition-all hover:shadow-md sm:w-auto"
                 >
                   {matchLoading ? (
                     <>
-                      <Sparkles className="h-4 w-4 mr-2 animate-spin" />
+                      <Sparkles className="mr-2 h-4 w-4 animate-spin" />
                       Calculating 36 Guna Ashtakoot Milan...
                     </>
                   ) : (
                     <>
-                      <Heart className="h-4 w-4 mr-2 text-rose-300 fill-rose-300" />
+                      <Heart className="mr-2 h-4 w-4 fill-primary text-primary" />
                       Calculate Kundali Milan (गुण मिलान करा)
                     </>
                   )}
@@ -939,53 +1097,56 @@ export default function KundaliMatchingPage() {
                   </div>
 
                   {/* Score Pill */}
-                  <div className="flex items-center gap-4 bg-muted/40 p-4 rounded-xl border shrink-0">
-                    <div className="text-right">
-                      <span className="text-xs text-muted-foreground uppercase font-bold block">Match Score</span>
-                      <div className="flex items-baseline gap-1">
+                  <div className="flex flex-col gap-2.5 bg-muted/40 p-4 rounded-2xl border border-gold/25 shrink-0 min-w-[230px]">
+                    <div className="flex items-center gap-4">
+                      <div className="text-right">
+                        <span className="text-xs text-muted-foreground uppercase font-bold block">Match Score</span>
+                        <div className="flex items-baseline gap-1">
+                          <span className={cn(
+                            "text-3xl font-black",
+                            matchTotalScore >= 24
+                              ? "text-emerald-600"
+                              : matchTotalScore >= 18
+                              ? "text-amber-600"
+                              : "text-rose-600"
+                          )}>
+                            {matchTotalScore}
+                          </span>
+                          <span className="text-muted-foreground font-bold text-sm">/ 36</span>
+                        </div>
+                      </div>
+
+                      <div className="h-10 w-px bg-border" />
+
+                      <div>
                         <span className={cn(
-                          "text-3xl font-black",
-                          matchTotalScore >= 24
-                            ? "text-emerald-600"
-                            : matchTotalScore >= 18
-                            ? "text-amber-600"
-                            : "text-rose-600"
+                          "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full",
+                          matchIsAuspicious
+                            ? "bg-emerald-500/15 text-emerald-700"
+                            : "bg-amber-500/15 text-amber-800"
                         )}>
-                          {matchTotalScore}
+                          {matchIsAuspicious ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Auspicious Match
+                            </>
+                          ) : (
+                            <>
+                              <AlertTriangle className="h-3.5 w-3.5" />
+                              Requires Remedies
+                            </>
+                          )}
                         </span>
-                        <span className="text-muted-foreground font-bold text-sm">/ 36</span>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                          {matchTotalScore >= 28
+                            ? "Uttam (उत्तम - Exceptional)"
+                            : matchTotalScore >= 18
+                            ? "Madhyam (मध्यम - Auspicious)"
+                            : "Adham (अधम - Critical)"}
+                        </p>
                       </div>
                     </div>
-
-                    <div className="h-10 w-px bg-border" />
-
-                    <div>
-                      <span className={cn(
-                        "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full",
-                        matchIsAuspicious
-                          ? "bg-emerald-500/15 text-emerald-700"
-                          : "bg-amber-500/15 text-amber-800"
-                      )}>
-                        {matchIsAuspicious ? (
-                          <>
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Auspicious Match
-                          </>
-                        ) : (
-                          <>
-                            <AlertTriangle className="h-3.5 w-3.5" />
-                            Requires Remedies
-                          </>
-                        )}
-                      </span>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
-                        {matchTotalScore >= 28
-                          ? "Uttam (उत्तम - Exceptional)"
-                          : matchTotalScore >= 18
-                          ? "Madhyam (मध्यम - Auspicious)"
-                          : "Adham (अधम - Critical)"}
-                      </p>
-                    </div>
+                    <Progress value={Math.min(100, Math.round((matchTotalScore / 36) * 100))} className="h-2" />
                   </div>
                 </div>
 
@@ -1133,6 +1294,26 @@ export default function KundaliMatchingPage() {
           </div>
         )}
       </div>
+
+      {/* Vedic Trust & Ashtakoot Guide Strip */}
+      <section className="border-t border-border/80 bg-secondary/35 py-12">
+        <div className="container-page grid gap-5 sm:grid-cols-3">
+          {vedicHighlights.map(({ icon: Icon, title, text }) => (
+            <div
+              key={title}
+              className="rounded-2xl border border-border/80 bg-card p-5 shadow-2xs transition-all hover:border-gold/50"
+            >
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+                <Icon className="h-5 w-5" />
+              </div>
+              <h3 className="text-base font-bold text-foreground">{title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {text}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

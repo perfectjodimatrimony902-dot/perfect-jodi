@@ -60,9 +60,9 @@ export function MemberNav() {
   return (
     <nav
       aria-label="Member"
-      className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0"
+      className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:rounded-2xl lg:border lg:border-border/80 lg:bg-card/90 lg:p-2.5 lg:shadow-xs"
     >
-      <ul className="flex gap-1 lg:flex-col">
+      <ul className="flex gap-1.5 lg:flex-col lg:gap-1">
         {links.map((link) => {
           const Icon = link.icon;
           const to = link.to;
@@ -72,20 +72,23 @@ export function MemberNav() {
             <li key={to}>
               <Link
                 to={to}
-                className="flex items-center gap-2.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-muted hover:text-foreground"
+                className="group flex items-center gap-2.5 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-medium text-foreground/75 transition-all duration-200 hover:bg-primary/6 hover:text-primary"
                 activeProps={{
-                  className: "bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary",
+                  className:
+                    "is-active bg-gradient-to-r from-primary/12 to-gold/10 text-primary font-semibold ring-1 ring-gold/25 shadow-xs hover:bg-primary/12 hover:text-primary",
                 }}
               >
-                <Icon className="h-4 w-4" />
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted/70 text-foreground/70 transition-all duration-200 group-hover:bg-primary/10 group-hover:text-primary group-[.is-active]:bg-primary group-[.is-active]:text-white group-[.is-active]:shadow-xs">
+                  <Icon className="h-3.5 w-3.5" />
+                </span>
                 <span className="flex-1">{label}</span>
                 {badgeText && (
-                  <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-semibold text-gold">
+                  <span className="rounded-full bg-gold/20 px-2 py-0.5 text-[10px] font-semibold text-primary">
                     {badgeText}
                   </span>
                 )}
                 {(counts[to] ?? 0) > 0 && (
-                  <span className="rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+                  <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-primary-foreground shadow-xs">
                     {counts[to]}
                   </span>
                 )}

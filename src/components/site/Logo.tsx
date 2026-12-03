@@ -26,7 +26,7 @@ export function Logo({
     >
       <span
         className={cn(
-          "flex items-center justify-center rounded-full border font-bold shrink-0 shadow-sm transition-transform group-hover:scale-105",
+          "flex items-center justify-center rounded-full border font-bold shrink-0 shadow-sm transition-all duration-300 ease-out group-hover:scale-105 group-hover:-rotate-3 group-hover:shadow-[0_0_18px_rgba(212,175,55,0.45)] group-hover:border-gold",
           isLg ? "h-12 w-12 text-2xl" : "h-10 w-10 text-xl",
           inverted ? "border-gold text-gold" : "border-gold/60 bg-primary text-gold",
         )}
@@ -38,7 +38,7 @@ export function Logo({
       <div className="flex flex-col shrink-0">
         <span
           className={cn(
-            "font-bold tracking-tight leading-none whitespace-nowrap",
+            "font-bold tracking-tight leading-none whitespace-nowrap transition-transform duration-300 ease-out group-hover:translate-x-0.5",
             isLg ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl",
             inverted ? "text-white" : "text-primary",
           )}
@@ -48,9 +48,9 @@ export function Logo({
         </span>
         <span
           className={cn(
-            "tracking-tight font-medium mt-1 whitespace-nowrap leading-tight",
-            isLg ? "text-xs text-gold font-semibold" : "text-[10px] sm:text-[11px]",
-            !isLg && (inverted ? "text-gold/90" : "text-muted-foreground"),
+            "tracking-normal font-semibold mt-0.5 whitespace-nowrap leading-snug transition-colors duration-200",
+            isLg ? "text-xs sm:text-sm text-gold" : "text-[11px] sm:text-xs",
+            !isLg && (inverted ? "text-gold" : "text-foreground/85 dark:text-stone-200"),
           )}
         >
           जहाँ रिश्ते बनें खास
